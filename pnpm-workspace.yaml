@@ -1,0 +1,5 @@
+allowBuilds:
+  '@nestjs/core': false
+  better-sqlite3: false
+  protobufjs: false
+  unrs-resolver: false
