@@ -12,7 +12,15 @@ import { MessageButtonClickedEvent } from '@/constants';
 export class KeoBuaBaoCommand implements BotCommand {
     name = 'kbb';
     isPublic = true;
+    private readonly requestImageUrl =
+        'https://media.tenor.com/AFe3wWf5SOcAAAAC/kinnporsche-rock-paper-scissors.gif';
 
+    private readonly buaImageUrl = 'https://media.tenor.com/m9aejYLkmKwAAAAC/rock-paper-scissors-roshambo.gif';
+    private readonly baoImageUrl = 'https://media.tenor.com/ZiaTJpV9LGgAAAAC/rock-paper-scissors-roshambo.gif';
+    private readonly keoImageUrl = 'https://media.tenor.com/PffpNM5BrjQAAAAC/rock-paper-scissors-roshambo.gif';
+    private readonly winImageUrl = 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWoyazMyaTUyaDc2a2x4aDVzZTJ6dGJ5a2N6Mm9ibzUyZ3FkeGF5dCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/0bBGQgpJTUfTVzY6Xo/giphy.gif';
+    private readonly loseImageUrl = 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExODNucmM5cGFyZmJtcGNhOW9samdxc25vaWF1YTg4aWQzbXR3MmUyaSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/8gQR12M5d4kPMRYoC1/giphy.gif';
+    
     private readonly choiceLabels: Record<'keo' | 'bua' | 'bao', string> = {
         keo: 'Kéo',
         bua: 'Búa',
@@ -83,8 +91,17 @@ export class KeoBuaBaoCommand implements BotCommand {
             },
         };
 
+        const requestEmbed = {
+            color: getRandomPastelHexColor(),
+            title: '🎰 Kéo Búa Bao 🎰',
+            description: `${challengerName} muốn oẳn tù xì với ${opponentName}`,
+            image: {
+                url: this.requestImageUrl,
+            },
+        };
+
         return {
-            t: `${challengerName} muốn oẳn tù xì với ${opponentName}`,
+            embed: [requestEmbed],
             components: [{ components: [acceptButton, declineButton] }],
         };
     }
@@ -136,19 +153,29 @@ export class KeoBuaBaoCommand implements BotCommand {
                 : result === 'challenger'
                   ? `Người thắng: ${challengerName}`
                   : `Người thắng: ${opponentName}`;
+        const opponentResultImageUrl =
+            result === 'draw' ? this.requestImageUrl : result === 'opponent' ? this.winImageUrl : this.loseImageUrl;
+        const resultEmbed = {
+            color: getRandomPastelHexColor(),
+            title: '🏁 Kết quả Kéo Búa Bao',
+            description: `${challengerName} chọn ${this.choiceLabels[challengerChoice]} | ${opponentName} chọn ${this.choiceLabels[opponentChoice]}\n${winnerText}`,
+            image: {
+                url: opponentResultImageUrl,
+            },
+        };
 
         return {
-            t: `${challengerName} chọn ${this.choiceLabels[challengerChoice]} | ${opponentName} chọn ${this.choiceLabels[opponentChoice]}\n${winnerText}`,
+            embed: [resultEmbed],
         };
     }
 
-    public getKBBMessage(): ChannelMessageContent {
+    public getKBBMessage(imageUrl?: string): ChannelMessageContent {
         const buaButton: ButtonComponent = {
             id: 'kbb-bua',
             type: EMessageComponentType.BUTTON,
             component: {
                 label: 'Búa',
-                style: EButtonMessageStyle.DANGER,
+                style: EButtonMessageStyle.SUCCESS,
             },
         };
 
@@ -157,7 +184,7 @@ export class KeoBuaBaoCommand implements BotCommand {
             type: EMessageComponentType.BUTTON,
             component: {
                 label: 'Bao',
-                style: EButtonMessageStyle.DANGER,
+                style: EButtonMessageStyle.PRIMARY,
             },
         };
 
@@ -166,7 +193,7 @@ export class KeoBuaBaoCommand implements BotCommand {
             type: EMessageComponentType.BUTTON,
             component: {
                 label: 'Kéo',
-                style: EButtonMessageStyle.SECONDARY,
+                style: EButtonMessageStyle.DANGER,
             },
         };
 
@@ -174,6 +201,13 @@ export class KeoBuaBaoCommand implements BotCommand {
             color: getRandomPastelHexColor(),
             title: '🎰 Kéo Búa Bao 🎰',
             description: `Chọn một hành động để tham gia trò chơi!`,
+            ...(imageUrl
+                ? {
+                      image: {
+                          url: imageUrl,
+                      },
+                  }
+                : {}),
         }
 
         const MessageActionRow = { components: [buaButton, baoButton, keoButton] };
@@ -186,7 +220,6 @@ export class KeoBuaBaoCommand implements BotCommand {
 
     async execute(ctx: CommandContext) {
         const { event, repliedMessage } = ctx;
-        console.log(event);
         
         try {
             const challengerId = event.sender_id;
@@ -218,7 +251,16 @@ export class KeoBuaBaoCommand implements BotCommand {
                 this.getRequestMessage(challengerName, opponentName),
             );
 
+            let playingGifTimer: NodeJS.Timeout | null = null;
+            const stopPlayingGif = () => {
+                if (playingGifTimer) {
+                    clearInterval(playingGifTimer);
+                    playingGifTimer = null;
+                }
+            };
+
             const expireTimer = setTimeout(async () => {
+                stopPlayingGif();
                 await this.imService.forceClose(challengerId, this.name, this.getTimeoutMessage().t as string);
                 await this.imService.forceClose(opponentId, this.name);
             }, 5 * 60 * 1000);
@@ -274,6 +316,7 @@ export class KeoBuaBaoCommand implements BotCommand {
                 }
 
                 if (mbcEvent.button_id === 'kbb-decline') {
+                    stopPlayingGif();
                     await this.mezonClientService.updateMessage(
                         repliedMessage,
                         this.getRejectMessage(currentSession.opponentName || this.getDisplayName(undefined, actorId)),
@@ -286,8 +329,24 @@ export class KeoBuaBaoCommand implements BotCommand {
                 }
 
                 if (mbcEvent.button_id === 'kbb-accept') {
-                    await this.mezonClientService.updateMessage(repliedMessage, this.getKBBMessage());
+                    const gifPool = [this.buaImageUrl, this.baoImageUrl, this.keoImageUrl];
+                    let gifIndex = 0;
+
+                    stopPlayingGif();
+                    await this.miscService.waitForTimeout(1000);
+                    await this.mezonClientService.updateMessage(repliedMessage, this.getKBBMessage(gifPool[gifIndex]));
                     this.imService.updateByMessage(this.name, repliedMessage.id, { phase: 'playing' });
+
+                    playingGifTimer = setInterval(async () => {
+                        const liveSession = this.imService.findByMessage(this.name, repliedMessage.id);
+                        if (!liveSession || liveSession.phase !== 'playing') {
+                            stopPlayingGif();
+                            return;
+                        }
+
+                        gifIndex = (gifIndex + 1) % gifPool.length;
+                        await this.mezonClientService.updateMessage(repliedMessage, this.getKBBMessage(gifPool[gifIndex]));
+                    }, 1400);
                     return;
                 }
 
@@ -326,6 +385,7 @@ export class KeoBuaBaoCommand implements BotCommand {
                         return;
                     }
 
+                    await this.miscService.waitForTimeout(1000);
                     await this.mezonClientService.updateMessage(
                         repliedMessage,
                         this.getResultMessage(
@@ -336,6 +396,7 @@ export class KeoBuaBaoCommand implements BotCommand {
                         ),
                     );
 
+                    stopPlayingGif();
                     for (const playerId of participants) {
                         await this.imService.forceClose(playerId, this.name);
                     }

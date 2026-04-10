@@ -20,7 +20,7 @@ export function parseCommand(content: string): ParsedCommand {
         .trim()
         .split(/\s+/)
         .filter((part) => part.length > 0);
-    const commandName = parts[1].toLowerCase();
+    const commandName = (parts[1] || '').toLowerCase();
     const args = parts.slice(2).map((arg) => arg.toLowerCase());
 
     return {

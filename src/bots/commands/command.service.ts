@@ -5,6 +5,7 @@ import { Message } from 'mezon-sdk/dist/cjs/mezon-client/structures/Message';
 import { MiscService } from '@/modules/misc/misc.service';
 import { MezonClientService } from '@libs/mezon-client/mezon-client.service';
 import { KeoBuaBaoCommand } from './keo-bua-bao/keo-bua-bao.command';
+import { SlotsCommand } from './slots/slots.command';
 
 @Injectable()
 export class CommandService {
@@ -14,8 +15,10 @@ export class CommandService {
         private readonly miscService: MiscService,
         private readonly mcService: MezonClientService,
         private readonly keoBuaBaoCommand: KeoBuaBaoCommand,
+        private readonly slotsCommand: SlotsCommand,
     ) {
         this.register(this.keoBuaBaoCommand);
+        this.register(this.slotsCommand);
     }
 
     register(command: BotCommand) {
@@ -31,6 +34,14 @@ export class CommandService {
             }
             const channelId: string = event.channel_id;
             const messageId: string = event.message_id;
+            const normalizedCommand = (commandName || '').trim();
+
+            if (!normalizedCommand) {
+                await this.mcService.replyMessage(channelId, messageId, {
+                    t: 'Bạn chưa nhập lệnh. Ví dụ: *qn kbb @nguoi-choi',
+                });
+                return;
+            }
 
             const message = await this.miscService.sendLoadingMessage(
                 channelId,
@@ -46,7 +57,7 @@ export class CommandService {
 
             repliedMessage = await channel.messages.fetch(message?.message_id as string);
 
-            const command = this.commands.get(commandName);
+            const command = this.commands.get(normalizedCommand);
 
             if (!command) {
                 await this.mcService.updateMessage(repliedMessage, {
