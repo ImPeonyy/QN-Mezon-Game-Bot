@@ -119,7 +119,6 @@ export class SlotsCommand implements BotCommand {
 
     private getSlotsMessage(
         results: string[][],
-        notiMessage: string,
         options?: { isLoading?: boolean; repeat?: number; duration?: number },
     ): ChannelMessageContent {
         const isLoading = options?.isLoading ?? false;
@@ -148,10 +147,6 @@ export class SlotsCommand implements BotCommand {
                                 },
                             },
                         },
-                        {
-                            name: notiMessage,
-                            value: '',
-                        },
                     ],
                 },
             ],
@@ -165,7 +160,7 @@ export class SlotsCommand implements BotCommand {
         try {
             await this.mcService.updateMessage(
                 repliedMessage,
-                this.getSlotsMessage(this.buildInitPool(), 'Nhấn nút Quay để bắt đầu!'),
+                this.getSlotsMessage(this.buildInitPool()),
             );
 
             let spinning = false;
@@ -197,7 +192,7 @@ export class SlotsCommand implements BotCommand {
                     await this.miscService.waitForTimeout(1000);
                     await this.mcService.updateMessage(
                         repliedMessage,
-                        this.getSlotsMessage(spinResult.results, spinResult.message, {
+                        this.getSlotsMessage(spinResult.results, {
                             repeat: 2,
                             duration: 0.5,
                         }),
