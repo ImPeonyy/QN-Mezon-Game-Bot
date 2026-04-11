@@ -25,10 +25,12 @@ export class SlotsCommand implements BotCommand {
     private readonly slotItems = ['1.png', '2.png', '3.png', '4.png', '5.png', '7.png'];
 
     private readonly jackpotByItem: Record<string, { label: string; rate: number }> = {
-        '7.png': { label: 'túi', rate: 0 },
-        '2.png': { label: 'móc khoá', rate: 5 },
-        '3.png': { label: 'quạt', rate: 2 },
-        '5.png': { label: 'áo', rate: 1 },
+        '1.png': { label: 'Bánh', rate: 40 },
+        '2.png': { label: 'Móc khoá', rate: 7 },
+        '3.png': { label: 'Quạt', rate: 2 },
+        '4.png': { label: 'Kẹo', rate: 40 },
+        '5.png': { label: 'Áo', rate: 1 },
+        '7.png': { label: 'Túi', rate: 0 },
     };
 
     constructor(

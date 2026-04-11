@@ -56,4 +56,48 @@ export class MezonClientService implements OnModuleInit {
             console.error('❌ Lỗi khi cập nhật tin nhắn:', error);
         }
     }
+
+    async sendEphemeralMessage(
+        channelId: string,
+        receiverId: string,
+        messageContent: ChannelMessageContent,
+    ) {
+        try {
+            const channel = await this.client.channels.fetch(channelId);
+            return await channel.sendEphemeral(
+                receiverId,
+                messageContent,
+            );
+        } catch (error) {
+            console.error('❌ Lỗi khi gửi tin nhắn tạm thời:', error);
+        }
+    }
+
+    async updateEphemeralMessage(
+        channelId: string,
+        receiverId: string,
+        messageId: string,
+        messageContent: ChannelMessageContent,
+    ) {
+        try {
+            const channel = await this.client.channels.fetch(channelId);
+            return await channel.updateEphemeral(
+                receiverId,
+                messageContent,
+                messageId,
+            );
+        } catch (error) {
+            console.error('❌ Lỗi khi cập nhật tin nhắn tạm thời:', error);
+            throw error;
+        }
+    }
+
+    async deleteEphemeralMessage(channelId: string, receiverId: string, messageId: string) {
+        try {
+            const channel = await this.client.channels.fetch(channelId);
+            return await channel.deleteEphemeral(receiverId, messageId);
+        } catch (error) {
+            console.error('❌ Lỗi khi xóa tin nhắn tạm thời:', error);
+        }
+    }
 }

@@ -1,3 +1,7 @@
+/** So sánh id tin nhắn / kênh / user từ Mezon (string | number | bigint, có thể lệch kiểu). */
+export const sameMezonId = (a: unknown, b: unknown): boolean =>
+    String(a ?? '').trim() === String(b ?? '').trim();
+
 const hslToHex = (h: number, s: number, l: number): string => {
     s /= 100;
     l /= 100;

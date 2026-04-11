@@ -20,7 +20,8 @@ export class KeoBuaBaoCommand implements BotCommand {
     private readonly keoImageUrl = 'https://media.tenor.com/PffpNM5BrjQAAAAC/rock-paper-scissors-roshambo.gif';
     private readonly winImageUrl = 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWoyazMyaTUyaDc2a2x4aDVzZTJ6dGJ5a2N6Mm9ibzUyZ3FkeGF5dCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/0bBGQgpJTUfTVzY6Xo/giphy.gif';
     private readonly loseImageUrl = 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExODNucmM5cGFyZmJtcGNhOW9samdxc25vaWF1YTg4aWQzbXR3MmUyaSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/8gQR12M5d4kPMRYoC1/giphy.gif';
-    
+    private readonly drawImageUrl = 'https://res.cloudinary.com/do2rk0jz8/image/upload/v1775920854/kbb-tie_e6gzzi.png';
+
     private readonly choiceLabels: Record<'keo' | 'bua' | 'bao', string> = {
         keo: 'Kéo',
         bua: 'Búa',
@@ -154,7 +155,7 @@ export class KeoBuaBaoCommand implements BotCommand {
                   ? `Người thắng: ${challengerName}`
                   : `Người thắng: ${opponentName}`;
         const opponentResultImageUrl =
-            result === 'draw' ? this.requestImageUrl : result === 'opponent' ? this.winImageUrl : this.loseImageUrl;
+            result === 'draw' ? this.drawImageUrl : result === 'opponent' ? this.winImageUrl : this.loseImageUrl;
         const resultEmbed = {
             color: getRandomPastelHexColor(),
             title: '🏁 Kết quả Kéo Búa Bao',

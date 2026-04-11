@@ -6,6 +6,7 @@ import { MiscService } from '@/modules/misc/misc.service';
 import { MezonClientService } from '@libs/mezon-client/mezon-client.service';
 import { KeoBuaBaoCommand } from './keo-bua-bao/keo-bua-bao.command';
 import { SlotsCommand } from './slots/slots.command';
+import { BlackJackCommand } from './black-jack/black-jack.command';
 
 @Injectable()
 export class CommandService {
@@ -16,9 +17,11 @@ export class CommandService {
         private readonly mcService: MezonClientService,
         private readonly keoBuaBaoCommand: KeoBuaBaoCommand,
         private readonly slotsCommand: SlotsCommand,
+        private readonly blackJackCommand: BlackJackCommand,
     ) {
         this.register(this.keoBuaBaoCommand);
         this.register(this.slotsCommand);
+        this.register(this.blackJackCommand);
     }
 
     register(command: BotCommand) {

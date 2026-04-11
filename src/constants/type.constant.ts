@@ -48,14 +48,23 @@ export type TokenSendEvent = {
     transaction_id: string;
 };
 
+/** Payload từ socket; có thể snake_case hoặc camelCase tùy phiên bản. */
 export type MessageButtonClickedEvent = {
-    message_id: string;
-    channel_id: string;
-    button_id: string;
-    sender_id: string;
-    user_id: string;
-    extra_data: string;
+    message_id?: string;
+    messageId?: string;
+    channel_id?: string;
+    channelId?: string;
+    button_id?: string;
+    buttonId?: string;
+    sender_id?: string;
+    senderId?: string;
+    user_id?: string;
+    userId?: string;
+    extra_data?: string;
+    extraData?: string;
 };
+export type BlackjackPhase = 'request' | 'playing' | 'finished';
+
 export interface InteractiveMessage {
     userId: number | string;
     message: Message;
@@ -68,6 +77,16 @@ export interface InteractiveMessage {
     opponentName?: string;
     phase?: 'request' | 'playing';
     choices?: Record<string, 'keo' | 'bua' | 'bao'>;
+    /** Xì Dách (blackjack) — optional game state */
+    bjPhase?: BlackjackPhase;
+    bjDeck?: string[];
+    bjPlayerHand?: string[];
+    bjDealerHand?: string[];
+    bjTurn?: 'player' | 'dealer';
+    bjPlayerEphemeralId?: string;
+    bjDealerEphemeralId?: string;
+    bjPlayerStood?: boolean;
+    bjDealerStood?: boolean;
 }
 
 export interface AsyncMutexMsg {
